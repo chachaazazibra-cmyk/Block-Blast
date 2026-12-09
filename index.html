@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بلوكا – لعبة الكتل المدمنة</title>
+<meta name="claude:search" content="لعبة ألغاز كتل إدمانية: اسحب ثلاث قطع على شبكة 8×8 وامسح الصفوف والأعمدة المكتملة لتجمع كومبو ونقاط. فكرتها قريبة من Block Blast وTetris وWoodoku، مع سلسلة أيام وأفضل نتيجة محفوظة.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0f24;--panel:#151c3a;--tx:#eef2ff;--ac:#ffd60a;--ac2:#f72585;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f24}}
+:root[data-theme="dark"]{--bg:#0b0f24}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+#wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+canvas{max-width:100%;max-height:100%;aspect-ratio:480/780;touch-action:none}
+#o{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0f24e8;text-align:center;padding:16px}
+h1{font-size:46px;margin:4px;text-shadow:0 0 24px var(--ac2)}h2{margin:4px;font-size:30px}p{margin:6px;opacity:.88;line-height:1.7}
+.big{font-size:56px;font-weight:800;color:var(--ac)}
+button{background:var(--ac2);color:#fff;border:0;border-radius:16px;padding:14px 44px;font-size:22px;font-weight:700;cursor:pointer;font-family:inherit;margin:8px;box-shadow:0 6px 0 #9b0f4e}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #9b0f4e}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv"></canvas><div id="o"></div></div>
+<script>
+const W=480,H=780,GX=20,GY=150,CS=55,TS=26,N=8,cv=document.getElementById('cv'),x=cv.getContext('2d'),O=document.getElementById('o');cv.width=W;cv.height=H;
+const HUE=[0,28,52,130,190,260,325],TX=[80,240,400],TY=690;
+const rot=m=>m[0].split('').map((_,i)=>m.map(r=>r[i]).reverse().join(''));
+const BASE=[['1'],['11'],['111'],['1111'],['11111'],['11','11'],['111','111','111'],['111','111'],['11','10'],['111','100','100'],['111','010'],['011','110'],['110','011'],['10','10','11']];
+const SH=[];BASE.forEach(b=>{let m=b;const seen=new Set();for(let i=0;i<4;i++){const k=m.join('|');if(!seen.has(k)){seen.add(k);SH.push(m.map(r=>[...r].map(c=>c=='1')))}m=rot(m)}});
+let SV={best:0,st:0,last:''};try{Object.assign(SV,JSON.parse(localStorage.getItem('blk')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('blk',JSON.stringify(SV))}catch(e){}};
+let G,tray,sc,combo,over=true,dr=null,P={x:0,y:0},parts=[],pops=[],shake=0,ac=null,last=0,rec=0;
+function snd(f,d,t='triangle'){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=t;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function canPlace(m,r,c){return m.every((row,i)=>row.every((v,j)=>!v||(r+i>=0&&r+i<N&&c+j>=0&&c+j<N&&!G[r+i][c+j])))}
+function anyFit(p){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(canPlace(p.m,r,c))return 1;return 0}
+function mk(){const m=SH[Math.random()*SH.length|0];return{m,c:Math.random()*7|0,w:m[0].length,h:m.length}}
+function fill(){let k=0;do{tray=[mk(),mk(),mk()];k++}while(k<30&&!tray.some(anyFit))}
+function sim(p,r,c){const g=G.map(a=>a.slice());p.m.forEach((row,i)=>row.forEach((v,j)=>{if(v)g[r+i][c+j]=p.c+1}));const R=[],C=[];for(let i=0;i<N;i++){if(g[i].every(v=>v))R.push(i);if(g.every(rw=>rw[i]))C.push(i)}return{g,R,C}}
+function start(){const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();if(SV.last!=t){SV.st=SV.last==y?SV.st+1:1;SV.last=t;save()}
+G=Array.from({length:N},()=>Array(N).fill(0));sc=0;combo=0;rec=0;over=false;parts=[];pops=[];fill();O.style.display='none'}
+function menu(){O.style.display='flex';O.innerHTML=`<h1>🧩 بلوكا</h1><p>اسحب القطع إلى الشبكة وامسح الصفوف والأعمدة المكتملة.<br>كلما مسحت أكثر وبتتابع، زاد الكومبو!</p><p>🔥 سلسلة الأيام: <b>${SV.st}</b> &nbsp; 🏆 أفضل نتيجة: <b>${SV.best}</b></p><button onclick="start()">ابدأ اللعب</button>`}
+function end(){over=true;if(sc>SV.best){SV.best=sc;rec=1}save();snd(150,.8,'sawtooth');setTimeout(()=>{O.style.display='flex';O.innerHTML=`<h2>${rec?'🎉 رقم قياسي جديد!':'انتهت اللعبة'}</h2><div class=big>${sc}</div><p>🏆 الأفضل: ${SV.best}</p><button onclick="start()">العب مجدداً</button>`},700)}
+function drop(slot,r,c){const p=tray[slot],{g,R,C}=sim(p,r,c);let n=0;p.m.forEach(row=>row.forEach(v=>n+=v?1:0));const L=R.length+C.length;snd(300,.08);
+if(L){const set=new Set();R.forEach(i=>{for(let j=0;j<N;j++)set.add(i*N+j)});C.forEach(j=>{for(let i=0;i<N;i++)set.add(i*N+j)});
+set.forEach(k=>{const i=k/N|0,j=k%N,h=HUE[g[i][j]-1];for(let q=0;q<5;q++)parts.push({x:GX+j*CS+CS/2,y:GY+i*CS+CS/2,vx:(Math.random()-.5)*420,vy:(Math.random()-.8)*420,l:.8,h});g[i][j]=0});
+combo++;const pts=n+Math.round(10*L*(L+1)/2*(1+(combo-1)*.5));sc+=pts;shake=Math.min(18,L*5);snd(500+combo*70,.3);
+pops.push({t:L>1?`${L} خطوط! +${pts}`:`+${pts}`,x:W/2,y:GY+N*CS/2,l:1.2});if(combo>1)pops.push({t:`🔥 كومبو x${combo}`,x:W/2,y:GY+N*CS/2+46,l:1.2})}
+else{combo=0;sc+=n}
+G=g;if(G.every(rw=>rw.every(v=>!v))){sc+=100;pops.push({t:'✨ مسح كامل +100',x:W/2,y:GY+N*CS/2-50,l:1.5})}
+tray[slot]=null;if(tray.every(v=>!v))fill();if(!tray.some(p=>p&&anyFit(p)))end()}
+function cell(a,b,s,h,al=1){x.globalAlpha=al;x.fillStyle=`hsl(${h},78%,56%)`;x.beginPath();x.roundRect(a+1,b+1,s-2,s-2,s*.2);x.fill();x.fillStyle='rgba(255,255,255,.3)';x.beginPath();x.roundRect(a+s*.12,b+s*.1,s*.76,s*.28,s*.12);x.fill();x.globalAlpha=1}
+function pc(p,cx,cy,s,al=1){p.m.forEach((row,i)=>row.forEach((v,j)=>{if(v)cell(cx+(j-p.w/2)*s,cy+(i-p.h/2)*s,s,HUE[p.c],al)}))}
+function draw(dt){const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#141b45');bg.addColorStop(1,'#080b1c');x.fillStyle=bg;x.fillRect(0,0,W,H);
+x.save();if(shake>.5){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
+x.fillStyle='#ffffff10';x.beginPath();x.roundRect(GX-6,GY-6,N*CS+12,N*CS+12,16);x.fill();
+let pv=null,gr=0,gc=0;if(dr!=null&&tray[dr]){const p=tray[dr];gc=Math.round((P.x-p.w*CS/2-GX)/CS);gr=Math.round((P.y-90-p.h*CS/2-GY)/CS);if(canPlace(p.m,gr,gc))pv=sim(p,gr,gc)}
+const hl=new Set();if(pv){pv.R.forEach(i=>{for(let j=0;j<N;j++)hl.add(i*N+j)});pv.C.forEach(j=>{for(let i=0;i<N;i++)hl.add(i*N+j)})}
+for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=GX+j*CS,b=GY+i*CS;x.fillStyle='#ffffff0d';x.beginPath();x.roundRect(a+2,b+2,CS-4,CS-4,8);x.fill();if(G[i][j])cell(a,b,CS,HUE[G[i][j]-1],hl.has(i*N+j)?.55:1)}
+if(pv)tray[dr].m.forEach((row,i)=>row.forEach((v,j)=>{if(v)cell(GX+(gc+j)*CS,GY+(gr+i)*CS,CS,HUE[tray[dr].c],.45)}));
+tray.forEach((p,i)=>{if(p&&i!=dr)pc(p,TX[i],TY,TS)});
+if(dr!=null&&tray[dr])pc(tray[dr],P.x,P.y-90,CS);
+for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=900*dt;q.l-=dt;x.globalAlpha=Math.max(0,q.l);x.fillStyle=`hsl(${q.h},80%,65%)`;x.fillRect(q.x,q.y,7,7)}x.globalAlpha=1;parts=parts.filter(q=>q.l>0);
+x.restore();
+x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd60a';x.font='bold 54px system-ui';x.fillText(sc,W/2,62);x.fillStyle='#fff9';x.font='16px system-ui';x.fillText(`🏆 ${SV.best}`,70,40);x.fillText(`🔥 ${SV.st} يوم`,W-70,40);if(combo>1){x.fillStyle='#ff9f1c';x.font='bold 22px system-ui';x.fillText(`كومبو x${combo}`,W/2,108)}
+for(const q of pops){q.l-=dt;q.y-=30*dt;x.globalAlpha=Math.min(1,q.l);x.fillStyle='#fff';x.font='bold 34px system-ui';x.strokeStyle='#000a';x.lineWidth=5;x.strokeText(q.t,q.x,q.y);x.fillText(q.t,q.x,q.y)}x.globalAlpha=1;pops=pops.filter(q=>q.l>0)}
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;if(G)draw(dt);requestAnimationFrame(frame)}
+function pos(e){const r=cv.getBoundingClientRect();P.x=(e.clientX-r.left)*W/r.width;P.y=(e.clientY-r.top)*H/r.height}
+cv.addEventListener('pointerdown',e=>{if(over)return;pos(e);cv.setPointerCapture(e.pointerId);for(let i=0;i<3;i++)if(tray[i]&&Math.abs(P.x-TX[i])<75&&Math.abs(P.y-TY)<75){dr=i;snd(500,.04);break}});
+cv.addEventListener('pointermove',e=>{if(dr!=null)pos(e)});
+cv.addEventListener('pointerup',e=>{if(dr==null)return;pos(e);const p=tray[dr],c=Math.round((P.x-p.w*CS/2-GX)/CS),r=Math.round((P.y-90-p.h*CS/2-GY)/CS),s=dr;dr=null;if(canPlace(p.m,r,c))drop(s,r,c)});
+menu();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
