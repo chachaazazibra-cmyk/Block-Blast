@@ -7,6 +7,23 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta charset="utf-8">
+  {
+  "name": "بلوكا – لعبة الكتل",
+  "short_name": "بلوكا",
+  "description": "لعبة ألغاز كتل إدمانية. Blocka: an addictive block puzzle.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f24",
+  "theme_color": "#0b0f24",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
 <title>بلوكا – لعبة الكتل المدمنة</title>
 <meta name="claude:search" content="لعبة ألغاز كتل إدمانية: اسحب ثلاث قطع على شبكة 8×8 وامسح الصفوف والأعمدة المكتملة لتجمع كومبو ونقاط. فكرتها قريبة من Block Blast وTetris وWoodoku، مع سلسلة أيام وأفضل نتيجة محفوظة.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,6 +41,10 @@ button{background:var(--ac2);color:#fff;border:0;border-radius:16px;padding:14px
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #9b0f4e}
 </style>
 </head>
+  const V='blocka-v1',FILES=['./','./index.html','./manifest.json','./favicon.svg','./favicon-192.png','./favicon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!=V).map(n=>caches.delete(n)))));self.clients.claim()});
+self.addEventListener('fetch',e=>{if(e.request.method!='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
 <body>
 <div id="wrap"><canvas id="cv"></canvas><div id="o"></div></div>
 <script>
