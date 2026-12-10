@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta name="google-site-verification" content="x80PIreVfWpUgmdhFBXXb-mukoQtaRZi1umfoyhZ9Gk" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta charset="utf-8">
-<title>بلوكا – لعبة الكتل المدمنة</title>
-<meta name="claude:search" content="لعبة ألغاز كتل إدمانية: اسحب ثلاث قطع على شبكة 8×8 وامسح الصفوف والأعمدة المكتملة لتجمع كومبو ونقاط. فكرتها قريبة من Block Blast وTetris وWoodoku، مع سلسلة أيام وأفضل نتيجة محفوظة.">
+<meta name="google-site-verification" content="x80PIreVfWpUgmdhFBXXb-mukoQtaRZi1umfoyhZ9Gk" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بلوكا – لعبة الكتل المدمنة | العب مجاناً</title>
+<meta name="description" content="بلوكا: لعبة ألغاز كتل إدمانية. اسحب القطع على شبكة 8×8، وامسح الصفوف والأعمدة، واجمع الكومبو واكسر رقمك القياسي. تعمل على الجوال والحاسوب بدون تحميل. | Blocka: an addictive block puzzle. Drag pieces onto an 8×8 grid, clear lines, chain combos and beat your high score. Plays on mobile and desktop, no download.">
+<meta name="theme-color" content="#0b0f24">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--bg:#0b0f24;--panel:#151c3a;--tx:#eef2ff;--ac:#ffd60a;--ac2:#f72585;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b0f24}}
@@ -74,6 +76,14 @@ cv.addEventListener('pointerdown',e=>{if(over)return;pos(e);cv.setPointerCapture
 cv.addEventListener('pointermove',e=>{if(dr!=null)pos(e)});
 cv.addEventListener('pointerup',e=>{if(dr==null)return;pos(e);const p=tray[dr],c=Math.round((P.x-p.w*CS/2-GX)/CS),r=Math.round((P.y-90-p.h*CS/2-GY)/CS),s=dr;dr=null;if(canPlace(p.m,r,c))drop(s,r,c)});
 menu();requestAnimationFrame(frame);
+</script>
+<button id="inst" hidden style="position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:9;padding:6px 14px;border:0;border-radius:12px;background:#f72585;color:#fff;font:700 13px system-ui">📲 تحميل اللعبة</button>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+let dp;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;inst.hidden=false});
+inst.onclick=async()=>{dp.prompt();await dp.userChoice;inst.hidden=true};
+addEventListener('appinstalled',()=>inst.hidden=true);
 </script>
 </body>
 </html>
